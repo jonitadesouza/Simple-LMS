@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <style>
+      body { font-family: sans-serif; padding: 20px; line-height: 1.6; }
+      .card { border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; border-radius: 8px; }
+      .completed { color: green; font-weight: bold; }
+      button { background: #4285f4; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+      input[type="text"], input[type="email"], input[type="number"], select { padding: 8px; width: 250px; margin-bottom: 10px; }
+    </style>
+  </head>
+  <body>
+    <h2>Employee Induction Portal</h2>
+    
+    <div class="card">
+      <input type="text" id="empName" placeholder="Full Name" required><br>
+      <input type="email" id="empEmail" placeholder="Email Address" required><br>
+      <select id="teamSelect">
+        <option value="Team A">Team A</option>
+        <option value="Team B">Team B</option>
+        <option value="Team C">Team C</option>
+        <!-- Add your 6 teams here -->
+      </select>
+    </div>
+
+    <h3>Training Checklist</h3>
+    <div class="card">
+      <input type="checkbox" id="v1"> <label for="v1">Watch Introduction Video</label><br>
+      <input type="checkbox" id="v2"> <label for="v2">System Strategy Overview</label>
+    </div>
+
+    <h3>Final Assessment</h3>
+    <p>Please complete your team-specific quiz in NotebookLM before submitting:</p>
+    <a href="YOUR_NOTEBOOK_LM_LINK" target="_blank">Go to NotebookLM Quiz</a>
+    <br><br>
+    <input type="number" id="score" placeholder="Enter Quiz Score %" required>
+
+    <br><br>
+    <button id="submitBtn" onclick="submitData()">Submit Completion</button>
+
+    <script>
+      function submitData() {
+        var name = document.getElementById('empName').value;
+        var email = document.getElementById('empEmail').value;
+        var score = document.getElementById('score').value;
+
+        // Basic validation check so users don't submit blanks
+        if (!name || !email || !score) {
+          alert("Please fill in Name, Email, and Quiz Score before submitting.");
+          return;
+        }
+
+        // Disable button to prevent double submissions
+        document.getElementById('submitBtn').disabled = true;
+        document.getElementById('submitBtn').innerText = "Submitting...";
+
+        var data = {
+          name: name,
+          email: email, // Added to match data.email in your Code.gs
+          team: document.getElementById('teamSelect').value,
+          video1: document.getElementById('v1').checked,
+          video2: document.getElementById('v2').checked,
+          quizScore: score
+        };
+        
+        google.script.run
+          .withSuccessHandler(function(res) {
+            alert(res);
+            location.reload(); // Reloads page to clear the form
+          })
+          .withFailureHandler(function(err) {
+            alert("Error: " + err.message);
+            document.getElementById('submitBtn').disabled = false;
+            document.getElementById('submitBtn').innerText = "Submit Completion";
+          })
+          .saveProgress(data);
+      }
+    </script>
+  </body>
+</html>
